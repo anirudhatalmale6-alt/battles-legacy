@@ -1,14 +1,15 @@
 <?php
-/** Reunion 2027 - William's two-week Facebook plan, ready to post.
+/** Reunion 2027 - William's Facebook posts for the survey, ready to post.
  *
- *  His schedule (4 Dec 2026), unchanged: one post a day, each one bringing up a
- *  question. Every post carries the same survey link, so whoever sees only day 9
- *  can still answer all nine questions, and the answers add up in one place
- *  instead of across nine Facebook polls.
+ *  His first plan (4 Dec 2026) was a post a day for two weeks, one question
+ *  each. Once he saw that the one link asks all nine questions he said a daily
+ *  post was not needed, and agreed to three: the announcement, one reminder
+ *  about a week later, and a thank-you with the results.
  *
- *  Each day: the words to copy and the picture to save, then paste both into a
- *  new Facebook post. Day 14's words are written from the results as they stand
- *  when the page is opened. Admins only. */
+ *  Each post: the words to copy and the picture to save, then both go into a
+ *  new Facebook post. The thank-you is written from the results as they stand
+ *  when the page is opened. Admins only. The nine question pictures are still
+ *  in assets/img/reunion2027/ should he want them again. */
 require __DIR__ . '/../src/bootstrap.php';
 require_once __DIR__ . '/../src/survey_data.php';
 require_role('admin');
@@ -19,7 +20,7 @@ $Q = rs_questions();
 $ask = "Answer all nine questions in about two minutes:\n$LINK\n\nPlease share this with other Battles family members.";
 
 $days = [
-  [1, 'Reunion announcement and interest poll', ['announce.jpg', 'q1.jpg'],
+  [1, 'The announcement', ['announce.jpg'],
 "BATTLES FAMILY REUNION 2027
 Together Again
 Honoring Our Past • Celebrating Our Present • Building Our Future
@@ -42,28 +43,18 @@ No date or location has been finalized. This is our opportunity to plan somethin
 Please share this announcement with other Battles family members.
 
 One Family. Many Generations. One Legacy."],
-  [2, 'Share your Together Again family video', [],
+  [2, 'A reminder, with the Together Again video', [],
 "Remember this? 💛
 
-Our last reunion, set to \"Together Again\". Look at all those faces — this is why we want to do it again in 2027.
+Our last reunion, set to \"Together Again\". Look at all those faces — this is why we want to come together again in 2027.
 
-If you haven't yet, tell us whether you'd come, and when and where works best for you:
+If you haven't yet, please take our short family survey. It takes about two minutes, and every household's answer helps us decide when and where:
 $LINK
 
-Please share with other Battles family members."],
-  [3, 'Preferred month poll', ['q2.jpg'], "Reunion 2027: what month would you prefer?\n\nApril, May, June, July, August, September or October — pick as many as work for you.\n\n$ask"],
-  [4, 'Preferred location poll', ['q5.jpg'], "Reunion 2027: where should we gather?\n\nEast Texas (Tyler and surrounding areas), the Dallas–Fort Worth area, or either one?\n\n$ask"],
-  [5, 'Potluck poll', ['q3.jpg'], "Reunion 2027: who's bringing the mac and cheese? 😊\n\nWould you support a potluck-style reunion, with each family contributing food?\n\n$ask"],
-  [6, 'Photographs from previous reunions', [],
-"Some of our favorite moments from past reunions. 📸\n\nWho do you recognize? Tag them below!\n\nLet's make new memories in 2027. Tell us what you think:\n$LINK"],
-  [7, 'Committee volunteer poll', ['q4.jpg'], "Reunion 2027: many hands make light work.\n\nWould you be willing to chair a committee, serve on one, or lend a hand on reunion day? Every bit of help counts.\n\n$ask"],
-  [9, 'Household attendance poll', ['q6.jpg'], "Reunion 2027: how many are coming from your house?\n\nIncluding yourself, how many people in your household would likely attend? This helps us plan the space and the food.\n\n$ask"],
-  [10, 'Preferred day of the week', ['q7.jpg'], "Reunion 2027: Saturday, Sunday, or either?\n\nWhich day would work best for you?\n\n$ask"],
-  [11, 'Registration fee poll', ['q8.jpg'], "Reunion 2027: keeping it affordable for every family.\n\nWould you be willing to pay a reasonable registration fee to cover the facility and activities? Every answer is welcome — including if you're unable to contribute.\n\n$ask"],
-  [12, 'Preferred activities poll', ['q9.jpg'], "Reunion 2027: what would make it a day to remember?\n\nFamily history, a memorial tribute, children's games, music and dancing, a talent show, family games, group photographs, prayer and fellowship… choose as many as you like!\n\n$ask"],
+Thank you to everyone who has already answered! Please share this with other Battles family members."],
 ];
 
-/* Day 14, written from the results so far. */
+/* The thank-you, written from the results so far. */
 $rows = rs_all();
 $live = array_values(array_filter($rows, function ($r) { return $r['counts']; }));
 $t = rs_tally($rows);
@@ -83,14 +74,15 @@ if ($live) {
 } else {
     $d14 = "(This post is written for you from the survey results. It will appear here once answers start coming in.)";
 }
-$days[] = [14, 'Announce survey results and next steps', [], $d14];
+$days[] = [3, 'Thank you, and the results', [], $d14];
 
+$WHEN = [1 => 'Post 1 — now', 2 => 'Post 2 — about a week later', 3 => 'Post 3 — when you are ready'];
 page_head('Reunion 2027 Facebook Posts');
 ?>
 <h1>Reunion 2027 &mdash; Facebook posts</h1>
-<p class="lede">Your two-week plan, ready to post. For each day: press <b>Copy the words</b>, start a new post on Facebook and paste,
-  then add the picture (press <b>Save picture</b> first). Every post carries the same survey link.
-  &nbsp;<a href="reunion2027_results.php" style="text-decoration:underline">See the results so far &rarr;</a></p>
+<p class="lede">Three posts: the announcement now, one reminder about a week later, and a thank-you with the results.
+  For each one: press <b>Copy the words</b>, start a new post on Facebook and paste, then add the picture or video.
+  Every post carries the survey link. &nbsp;<a href="reunion2027_results.php" style="text-decoration:underline">See the results so far &rarr;</a></p>
 
 <div class="panel rp-link">
   <div><b>The survey link</b><br><span class="rp-url"><?= e($LINK) ?></span></div>
@@ -100,7 +92,7 @@ page_head('Reunion 2027 Facebook Posts');
 
 <?php foreach ($days as list($day, $title, $imgs, $text)): ?>
   <div class="panel rp-day">
-    <h2><span class="rp-d">Day <?= (int)$day ?></span> <?= e($title) ?></h2>
+    <h2><span class="rp-d"><?= e($WHEN[$day]) ?></span> <?= e($title) ?></h2>
     <?php if ($imgs): ?>
       <div class="rp-imgs">
         <?php foreach ($imgs as $im): $src = $IMG . $im . '?v=' . (@filemtime(__DIR__ . '/' . $IMG . $im) ?: 1); ?>
@@ -110,12 +102,10 @@ page_head('Reunion 2027 Facebook Posts');
       </div>
     <?php elseif ($day === 2): ?>
       <p class="muted">Use the Together Again video &mdash; open <a href="togethervideo.php" style="text-decoration:underline">the video page</a> and save it, then add it to the post.</p>
-    <?php elseif ($day === 6): ?>
-      <p class="muted">Choose a few favorites from <a href="reunion.php" style="text-decoration:underline">the reunion album</a> (tap a photo, then Save this photo) and add them to the post.</p>
     <?php endif; ?>
     <textarea class="rp-text" readonly rows="<?= min(18, substr_count($text, "\n") + 2) ?>"><?= e($text) ?></textarea>
     <button class="btn small" type="button" data-copy-from="1">Copy the words</button>
-    <?php if ($day === 14 && $live): ?><p class="muted" style="margin-top:8px">Fill in the line in [square brackets] before posting.</p><?php endif; ?>
+    <?php if ($day === 3 && $live): ?><p class="muted" style="margin-top:8px">Fill in the line in [square brackets] before posting.</p><?php endif; ?>
   </div>
 <?php endforeach; ?>
 
