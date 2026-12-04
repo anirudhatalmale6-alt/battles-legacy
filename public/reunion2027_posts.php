@@ -54,6 +54,22 @@ $LINK
 Thank you to everyone who has already answered! Please share this with other Battles family members."],
 ];
 
+
+/* William, 4 Dec: after the trim to three posts he said "I think the daily
+   reminder is good". So the one-question-a-day posts are back, as optional
+   extras below the three: post them on any days, in any order. */
+$extra = [
+  [1, 'Are you coming?', ['q1.jpg'], "Reunion 2027: are you in?\n\nAre you interested in attending a Battles Family Reunion in 2027? Yes, maybe, or unable to come — every answer helps.\n\n$ask"],
+  [2, 'Preferred month', ['q2.jpg'], "Reunion 2027: what month would you prefer?\n\nApril, May, June, July, August, September or October — pick as many as work for you.\n\n$ask"],
+  [3, 'Potluck', ['q3.jpg'], "Reunion 2027: who's bringing the mac and cheese? 😊\n\nWould you support a potluck-style reunion, with each family contributing food?\n\n$ask"],
+  [4, 'Committee volunteer', ['q4.jpg'], "Reunion 2027: many hands make light work.\n\nWould you be willing to chair a committee, serve on one, or lend a hand on reunion day? Every bit of help counts.\n\n$ask"],
+  [5, 'Preferred location', ['q5.jpg'], "Reunion 2027: where should we gather?\n\nEast Texas (Tyler and surrounding areas), the Dallas–Fort Worth area, or either one?\n\n$ask"],
+  [6, 'Household attendance', ['q6.jpg'], "Reunion 2027: how many are coming from your house?\n\nIncluding yourself, how many people in your household would likely attend? This helps us plan the space and the food.\n\n$ask"],
+  [7, 'Preferred day of the week', ['q7.jpg'], "Reunion 2027: Saturday, Sunday, or either?\n\nWhich day would work best for you?\n\n$ask"],
+  [8, 'Registration fee', ['q8.jpg'], "Reunion 2027: keeping it affordable for every family.\n\nWould you be willing to pay a reasonable registration fee to cover the facility and activities? Every answer is welcome — including if you're unable to contribute.\n\n$ask"],
+  [9, 'Preferred activities', ['q9.jpg'], "Reunion 2027: what would make it a day to remember?\n\nFamily history, a memorial tribute, children's games, music and dancing, a talent show, family games, group photographs, prayer and fellowship… choose as many as you like!\n\n$ask"],
+];
+
 /* The thank-you, written from the results so far. */
 $rows = rs_all();
 $live = array_values(array_filter($rows, function ($r) { return $r['counts']; }));
@@ -82,17 +98,17 @@ page_head('Reunion 2027 Facebook Posts');
 <h1>Reunion 2027 &mdash; Facebook posts</h1>
 <p class="lede">Three posts: the announcement now, one reminder about a week later, and a thank-you with the results.
   For each one: press <b>Copy the words</b>, start a new post on Facebook and paste, then add the picture or video.
-  Every post carries the survey link. &nbsp;<a href="reunion2027_results.php" style="text-decoration:underline">See the results so far &rarr;</a></p>
+  Every post carries the survey link. Optional extra daily reminders are further down. &nbsp;<a href="reunion2027_results.php" style="text-decoration:underline">See the results so far &rarr;</a></p>
 
 <div class="panel rp-link">
-  <div><b>The survey link</b><br><span class="rp-url"><?= e($LINK) ?></span></div>
+  <div><b>The survey link</b><br><a class="rp-url" href="<?= e($LINK) ?>" target="_blank" rel="noopener"><?= e($LINK) ?></a></div>
   <div><button class="btn small" type="button" data-copy="<?= e($LINK) ?>">Copy the link</button>
     <a class="btn small" href="reunion2027.php" target="_blank">Open the survey</a></div>
 </div>
 
-<?php foreach ($days as list($day, $title, $imgs, $text)): ?>
+<?php function rp_post($label, $title, $imgs, $text, $note = '') { global $IMG; ?>
   <div class="panel rp-day">
-    <h2><span class="rp-d"><?= e($WHEN[$day]) ?></span> <?= e($title) ?></h2>
+    <h2><span class="rp-d"><?= e($label) ?></span> <?= e($title) ?></h2>
     <?php if ($imgs): ?>
       <div class="rp-imgs">
         <?php foreach ($imgs as $im): $src = $IMG . $im . '?v=' . (@filemtime(__DIR__ . '/' . $IMG . $im) ?: 1); ?>
@@ -100,19 +116,28 @@ page_head('Reunion 2027 Facebook Posts');
             <a class="btn small" href="<?= e($src) ?>" download="Battles-Reunion-2027-<?= e($im) ?>">Save picture</a></figure>
         <?php endforeach; ?>
       </div>
-    <?php elseif ($day === 2): ?>
+    <?php elseif ($note === 'video'): ?>
       <p class="muted">Use the Together Again video &mdash; open <a href="togethervideo.php" style="text-decoration:underline">the video page</a> and save it, then add it to the post.</p>
     <?php endif; ?>
     <textarea class="rp-text" readonly rows="<?= min(18, substr_count($text, "\n") + 2) ?>"><?= e($text) ?></textarea>
     <button class="btn small" type="button" data-copy-from="1">Copy the words</button>
-    <?php if ($day === 3 && $live): ?><p class="muted" style="margin-top:8px">Fill in the line in [square brackets] before posting.</p><?php endif; ?>
+    <?php if ($note === 'fill'): ?><p class="muted" style="margin-top:8px">Fill in the line in [square brackets] before posting.</p><?php endif; ?>
   </div>
-<?php endforeach; ?>
+<?php } ?>
+
+<?php foreach ($days as list($day, $title, $imgs, $text))
+    rp_post($WHEN[$day], $title, $imgs, $text, $day === 2 ? 'video' : ($day === 3 && $live ? 'fill' : '')); ?>
+
+<h2 class="rp-extra-h">Extra daily reminders <span class="muted">(optional)</span></h2>
+<p class="lede">If you&rsquo;d like to post something every day or two, here is one for each question &mdash; each with its own
+  picture and the same survey link. Post them on any days, in any order, between Post 1 and Post 3.</p>
+<?php foreach ($extra as list($n, $title, $imgs, $text)) rp_post('Question ' . $n, $title, $imgs, $text); ?>
 
 <style>
 .rp-link{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:18px}
 .rp-link .btn{margin-top:4px}
-.rp-url{color:var(--gold2);font-size:18px;word-break:break-all}
+.rp-url{color:var(--gold2);font-size:18px;word-break:break-all;text-decoration:underline}
+.rp-extra-h{margin-top:40px;font-size:30px}
 .rp-day{margin-top:18px;padding:20px}
 .rp-day h2{margin:0 0 12px;font-size:24px}
 .rp-d{display:inline-block;background:var(--gold);color:var(--maroon);border-radius:6px;padding:2px 10px;font-size:17px;margin-right:6px;vertical-align:3px}
