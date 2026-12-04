@@ -121,12 +121,15 @@ page_head('Reunion 2027 Facebook Posts');
     <?php endif; ?>
     <textarea class="rp-text" readonly rows="<?= min(18, substr_count($text, "\n") + 2) ?>"><?= e($text) ?></textarea>
     <button class="btn small" type="button" data-copy-from="1">Copy the words</button>
+    <?php if ($note === 'tap'): ?><p class="muted" style="margin-top:8px">Want people to be able to tap the picture itself?
+      Paste the words <b>without</b> adding a picture and wait a few seconds &mdash; Facebook adds a large reunion picture by itself,
+      and tapping it opens the survey. (Writing on a picture you add yourself can't be tapped.)</p><?php endif; ?>
     <?php if ($note === 'fill'): ?><p class="muted" style="margin-top:8px">Fill in the line in [square brackets] before posting.</p><?php endif; ?>
   </div>
 <?php } ?>
 
 <?php foreach ($days as list($day, $title, $imgs, $text))
-    rp_post($WHEN[$day], $title, $imgs, $text, $day === 2 ? 'video' : ($day === 3 && $live ? 'fill' : '')); ?>
+    rp_post($WHEN[$day], $title, $imgs, $text, $day === 1 ? 'tap' : ($day === 2 ? 'video' : ($day === 3 && $live ? 'fill' : ''))); ?>
 
 <h2 class="rp-extra-h">Extra daily reminders <span class="muted">(optional)</span></h2>
 <p class="lede">If you&rsquo;d like to post something every day or two, here is one for each question &mdash; each with its own
