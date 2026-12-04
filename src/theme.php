@@ -16,6 +16,20 @@ function page_head($title, $opts = []) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?> — <?= e($site) ?></title>
+<?php /* What Facebook shows when the page's link is posted: a page that is meant
+         to be shared there passes 'og' => [title, description, image, url]. */
+if (!empty($opts['og'])): $og = $opts['og']; ?>
+<meta name="description" content="<?= e($og['description'] ?? '') ?>">
+<meta property="og:type" content="website">
+<meta property="og:title" content="<?= e($og['title'] ?? $title) ?>">
+<meta property="og:description" content="<?= e($og['description'] ?? '') ?>">
+<meta property="og:url" content="<?= e($og['url'] ?? '') ?>">
+<?php if (!empty($og['image'])): ?>
+<meta property="og:image" content="<?= e($og['image']) ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<?php endif; endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=EB+Garamond&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
@@ -53,7 +67,7 @@ function page_head($title, $opts = []) {
         <a href="moderate.php">Review Queue<?php $c = one("SELECT COUNT(*) c FROM photos WHERE status='pending'"); if ($c && $c['c']) echo ' <b class="badge">' . (int)$c['c'] . '</b>'; ?></a>
         <a href="tree_review.php">Tree Edits<?php try { $tc = one("SELECT COUNT(*) c FROM tree_suggestions WHERE status='pending'"); if ($tc && (int)$tc['c']) echo ' <b class="badge">' . (int)$tc['c'] . '</b>'; } catch (Exception $e) {} ?></a>
       <?php endif; ?>
-      <?php if (role_at_least('admin')): ?><a href="admin.php">Members<?php if (is_file(__DIR__ . '/access_data.php')) { require_once __DIR__ . '/access_data.php'; $ac = ar_count(); if ($ac) echo ' <b class="badge">' . (int)$ac . '</b>'; } ?></a><a href="enterprise_manage.php">Edit Enterprise</a><a href="photos_manage.php">Photographs</a><a href="stats.php">Visitors</a><a href="faith_manage.php">Prayers<?php if (function_exists('faith_prayer_count')) { $fc = @faith_prayer_count(); if ($fc) echo ' <b class="badge">' . (int)$fc . '</b>'; } ?></a><a href="feedback_manage.php">Feedback<?php if (function_exists('fb_new_count')) { $nb = fb_new_count(); if ($nb) echo ' <b class="badge">' . (int)$nb . '</b>'; } ?></a><?php endif; ?>
+      <?php if (role_at_least('admin')): ?><a href="admin.php">Members<?php if (is_file(__DIR__ . '/access_data.php')) { require_once __DIR__ . '/access_data.php'; $ac = ar_count(); if ($ac) echo ' <b class="badge">' . (int)$ac . '</b>'; } ?></a><a href="enterprise_manage.php">Edit Enterprise</a><a href="photos_manage.php">Photographs</a><a href="reunion2027_results.php">Reunion 2027<?php if (is_file(__DIR__ . '/survey_data.php')) { require_once __DIR__ . '/survey_data.php'; $rc = rs_count(); if ($rc) echo ' <b class="badge">' . (int)$rc . '</b>'; } ?></a><a href="stats.php">Visitors</a><a href="faith_manage.php">Prayers<?php if (function_exists('faith_prayer_count')) { $fc = @faith_prayer_count(); if ($fc) echo ' <b class="badge">' . (int)$fc . '</b>'; } ?></a><a href="feedback_manage.php">Feedback<?php if (function_exists('fb_new_count')) { $nb = fb_new_count(); if ($nb) echo ' <b class="badge">' . (int)$nb . '</b>'; } ?></a><?php endif; ?>
       <?php /* Your own name is where everybody looks for their own settings,
                and it was the one thing in this bar that did nothing. */ ?>
       <a class="who" href="account.php" title="Your account and password"><?= e($u['name']) ?> · <?= e(ucfirst($u['role'])) ?></a>
@@ -88,7 +102,8 @@ function preview_bar_on() {
     $here = basename($_SERVER['SCRIPT_NAME'] ?? '');
     /* Not on the pages whose whole job is to get you in — there it would be
        telling somebody reading the sign-in form to go and find the sign-in form. */
-    $skip = ['login.php', 'register.php', 'forgot.php', 'reset.php', 'request.php', 'setup.php'];
+    $skip = ['login.php', 'register.php', 'forgot.php', 'reset.php', 'request.php', 'setup.php',
+             'reunion2027.php'];   // the survey: people arrive from Facebook to answer it, nothing else
     return !in_array($here, $skip, true);
 }
 
