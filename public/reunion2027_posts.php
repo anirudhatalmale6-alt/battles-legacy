@@ -131,6 +131,7 @@ page_head('Reunion 2027 Facebook Posts');
 .rp-imgs img{width:100%;display:block;border:1px solid rgba(201,162,75,.5);border-radius:6px}
 .rp-imgs .btn{margin-top:8px}
 .rp-text{width:100%;font-size:16px;line-height:1.45;margin-bottom:4px}
+.rp-tip{font-size:13px;margin-top:6px}
 .rp-ok{background:var(--gold)!important;color:var(--maroon)!important}
 </style>
 <script>
@@ -143,6 +144,16 @@ page_head('Reunion 2027 Facebook Posts');
     function old() { var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} document.body.removeChild(ta); }
   }
+  /* An iPhone saves a "download" into the Files app, and Facebook's photo
+     picker only looks in Photos. There, open the picture instead and say how
+     to put it in Photos. */
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) document.querySelectorAll('.rp-imgs a[download]').forEach(function (a) {
+    a.removeAttribute('download'); a.target = '_blank'; a.textContent = 'Open picture';
+    var tip = document.createElement('p'); tip.className = 'muted rp-tip';
+    tip.textContent = 'Then press and hold the picture and choose "Save to Photos".';
+    a.parentNode.appendChild(tip);
+  });
   document.querySelectorAll('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { copy(b.getAttribute('data-copy'), b); }); });
   document.querySelectorAll('[data-copy-from]').forEach(function (b) {
     b.addEventListener('click', function () { copy(b.parentNode.querySelector('.rp-text').value, b); });
